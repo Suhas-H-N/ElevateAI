@@ -86,10 +86,32 @@
 <script>
 const html = document.documentElement;
 const themeBtn = document.getElementById('themeToggle');
-function applyTheme(t) { html.setAttribute('data-theme', t); localStorage.setItem('elevate_theme', t); }
-function toggleTheme() { applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
-applyTheme(localStorage.getItem('elevate_theme') || 'light');
-themeBtn.addEventListener('click', toggleTheme);
+const themePreferenceKey = 'elevate_theme';
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme(theme, savePreference = false) {
+    html.setAttribute('data-theme', theme);
+    if (savePreference) localStorage.setItem(themePreferenceKey, theme);
+}
+
+const savedTheme = localStorage.getItem(themePreferenceKey);
+applyTheme(savedTheme || (systemTheme.matches ? 'dark' : 'light'));
+
+themeBtn.addEventListener('click', () => {
+    const nextTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme, true);
+});
+
+const handleSystemThemeChange = (event) => {
+    if (!localStorage.getItem(themePreferenceKey)) {
+        applyTheme(event.matches ? 'dark' : 'light');
+    }
+};
+if (systemTheme.addEventListener) {
+    systemTheme.addEventListener('change', handleSystemThemeChange);
+} else if (systemTheme.addListener) {
+    systemTheme.addListener(handleSystemThemeChange);
+}
 
 setTimeout(() => {
     const s = document.getElementById('flashStack');
@@ -98,7 +120,15 @@ setTimeout(() => {
 
 document.addEventListener('DOMContentLoaded', () => {
     const m = document.getElementById('pageMain');
-    if (m) { m.style.opacity='0'; m.style.transform='translateY(12px)'; requestAnimationFrame(() => { m.style.transition='opacity 0.4s ease, transform 0.4s ease'; m.style.opacity='1'; m.style.transform='translateY(0)'; }); }
+    if (m) {
+        m.style.opacity = '0';
+        m.style.transform = 'translateY(12px)';
+        requestAnimationFrame(() => {
+            m.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            m.style.opacity = '1';
+            m.style.transform = 'translateY(0)';
+        });
+    }
 });
 </script>
 {% block scripts %}{% endblock %}
