@@ -1,100 +1,157 @@
-# ElevateAI — AI-Powered Interview Preparation Platform
+# ElevateAI
 
-A complete Flask web app for students and freshers to prepare for job interviews with AI-style feedback, progress tracking, and a leaderboard.
+[![GitHub repo](https://img.shields.io/badge/GitHub-ElevateAI-181717?logo=github)](https://github.com/Suhas-H-N/ElevateAI)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask)](https://flask.palletsprojects.com/)
+[![License](https://img.shields.io/badge/License-Not%20specified-lightgrey)](#license)
 
----
+ElevateAI is a Flask-based interview preparation platform for students and early-career candidates. It combines timed practice sessions, category and difficulty-specific questions, structured answer feedback, progress analytics, streak tracking, and a live leaderboard in a responsive, dark-mode-ready interface.
 
-## Features
+## Highlights
 
-- **4 Interview Categories**: HR, Technical, Communication, Aptitude
-- **3 Difficulty Levels**: Easy / Medium / Hard (shuffled per session)
-- **AI-style Feedback Engine**: Keyword detection, STAR method scoring, word count analysis
-- **Speech-to-Text**: Speak answers using your microphone (browser native, no API needed)
-- **Hints System**: Contextual hints + STAR framework for every question
-- **Progress Dashboard**: Line chart, radar skill chart, category averages
-- **Daily Streak Tracker**: Motivational streak count
-- **Leaderboard**: Top 10 users by average score
-- **Company Packs**: Google, Microsoft, Amazon, Meta, Infosys, Wipro themes
-- **Full Answer Review**: Accordion Q&A review with per-question feedback
-- **Dark Mode**: System-aware + manual toggle
-- **Password Strength Meter**: Live checker on signup & password change
-- **Confetti**: Fires on a perfect 100% score 🎉
+- **Four interview tracks:** HR, Technical, Communication, and Aptitude
+- **Three difficulty levels:** Easy, Medium, and Hard
+- **Structured feedback:** Keyword analysis, answer-length checks, and STAR-method guidance
+- **Browser speech-to-text:** Record answers without a third-party speech API
+- **Progress dashboard:** Score history, category averages, and radar-chart analytics
+- **Daily streaks:** Automatic streak calculations based on completed attempts
+- **Leaderboard:** Top 10 users ranked by average score
+- **Answer review:** Revisit questions, submitted answers, and feedback after a session
+- **Company practice packs:** Google, Microsoft, Amazon, Meta, Infosys, and Wipro themes
+- **Account experience:** Profile setup, password reset, password-strength feedback, and persistent themes
+- **Responsive UI:** Works across desktop and mobile browsers
 
----
+> The current feedback engine is local and rule-based. It uses keywords, word counts, and STAR-method signals; it does not require an external AI API key.
 
-## Setup
+## Tech Stack
+
+| Area | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Database | SQLAlchemy with SQLite by default |
+| Forms and sessions | Flask, Werkzeug |
+| Frontend | HTML, CSS, JavaScript |
+| Charts | Chart.js |
+| Speech input | Browser Web Speech API |
+| Optional integrations | Flask-Mail, Flask-Limiter, Google Generative AI, and ML/data libraries listed in `requirements.txt` |
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10 or newer
+- `pip`
+- A modern browser for the full UI and speech-recognition features
+
+### Installation
 
 ```bash
-# 1. Clone and enter
-git clone <repo>
+# Clone the repository
+git clone https://github.com/Suhas-H-N/ElevateAI.git
 cd ElevateAI
 
-# 2. Create virtual environment
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+# Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 
-# 3. Install dependencies
+# On Windows:
+# .venv\Scripts\activate
+
+# Install dependencies
+pip install --upgrade pip
 pip install -r requirements.txt
 
-# 4. Run
+# Start the application
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+Open <http://127.0.0.1:5000> in your browser.
 
----
+The database and tables are initialized automatically when `app.py` is run directly. By default, data is stored in `instance/elevate_ai.db` through SQLite.
 
-## File Structure
+## Configuration
 
-```
-ElevateAI/
-├── app.py                  # All routes, models, feedback engine, question bank
-├── requirements.txt        # Flask + SQLAlchemy only
-├── static/
-│   └── style.css           # Complete design system (~800 lines)
-└── templates/
-    ├── base.html           # Navbar, flash, footer, theme toggle
-    ├── login.html
-    ├── signup.html
-    ├── profile_setup.html
-    ├── reset_password.html
-    ├── dashboard.html      # Charts, leaderboard, history, company packs
-    ├── mode.html           # Difficulty selector
-    ├── interview.html      # Answer form, timer, speech, hints
-    ├── result.html         # Score ring, feedback, confetti
-    ├── review.html         # Full Q&A accordion review  ← NEW (was missing)
-    ├── 404.html
-    └── 500.html
-```
+Configuration is optional for local development. Set environment variables before starting the app to override defaults:
 
----
-
-## Environment Variables (optional)
-
-| Variable | Default | Description |
+| Variable | Default | Purpose |
 |---|---|---|
-| `SECRET_KEY` | dev key | Flask session secret |
-| `DATABASE_URL` | sqlite:///elevate_ai.db | Any SQLAlchemy URL |
-| `FLASK_ENV` | development | Set to `production` to disable debug |
+| `SECRET_KEY` | Development-only key | Signs Flask sessions; always replace in production |
+| `DATABASE_URL` | `sqlite:///elevate_ai.db` | SQLAlchemy-compatible database URL |
+| `FLASK_ENV` | `development` | Set to `production` to disable debug mode |
 
----
+Example:
 
-## What Was Fixed / Upgraded
+```bash
+export SECRET_KEY="replace-with-a-long-random-value"
+export DATABASE_URL="sqlite:///elevate_ai.db"
+export FLASK_ENV="production"
+python app.py
+```
 
-| Issue | Fix |
+On Windows PowerShell:
+
+```powershell
+$env:SECRET_KEY="replace-with-a-long-random-value"
+$env:DATABASE_URL="sqlite:///elevate_ai.db"
+$env:FLASK_ENV="production"
+python app.py
+```
+
+## How It Works
+
+1. Create an account and complete the profile setup.
+2. Choose one of the four interview categories.
+3. Select Easy, Medium, or Hard difficulty.
+4. Answer the five-question practice session using text or browser speech-to-text.
+5. View the score, rating breakdown, and individual feedback.
+6. Reopen the attempt from the dashboard to review all answers.
+7. Track averages, category performance, streaks, and leaderboard position.
+
+## Project Structure
+
+```text
+ElevateAI/
+├── app.py                  # Flask app, models, routes, question bank, feedback engine
+├── requirements.txt        # Python dependencies
+├── static/
+│   └── style.css           # Application styles and design tokens
+├── templates/              # Jinja templates for authentication and practice flows
+├── docs/                   # Static documentation or GitHub Pages assets
+├── startup.log
+└── .gitignore
+```
+
+## Routes
+
+| Route | Purpose |
 |---|---|
-| `review/<result_id>` route missing | Added `answer_history()` route + `review.html` |
-| `result.html` broken template vars | Fixed `result_id`, `percentage`, `category` passing |
-| Heavy unused ML deps (sklearn, shap) | Removed — pure Flask + SQLAlchemy only |
-| No speech-to-text | Added Web Speech API (zero cost, browser native) |
-| No hint system | Added per-category contextual hints |
-| No streak tracking | Added daily streak calculation on User model |
-| No daily tips | Added rotating daily tips banner |
-| No password strength | Live strength meter on signup + password change |
-| No answer history | Full accordion review page |
-| No confetti | Canvas confetti on 100% score |
-| Dark mode broken | Full CSS variable system, localStorage persistent |
-| Radar chart unused | Connected to real per-category averages |
-| Company packs — no routes | Mapped to correct category mode pages |
-| Leaderboard static | Live from DB, highlights current user |
-| requirements.txt bloat | Reduced from 12 packages to 4 |
+| `/` | Sign in |
+| `/signup` | Create an account |
+| `/reset-password` | Reset an account password |
+| `/profile_setup` | Complete or edit profile details |
+| `/dashboard` | View progress, history, streak, and leaderboard |
+| `/mode` | Select category and difficulty |
+| `/interview` | Take a practice interview |
+| `/review/<result_id>` | Review a completed attempt |
+| `/api/stats` | Return current dashboard statistics |
+
+## Development Notes
+
+- Keep `SECRET_KEY` private and unique in deployed environments.
+- The default SQLite database is suitable for local development and small deployments; use a managed SQL database for multi-instance production hosting.
+- Browser speech recognition availability and supported languages vary by browser.
+- The included feedback engine is heuristic and is intended for practice guidance, not as an authoritative hiring assessment.
+
+## Contributing
+
+Contributions are welcome. For a focused change:
+
+1. Fork the repository.
+2. Create a branch for the change.
+3. Keep changes small and consistent with the existing Flask/Jinja structure.
+4. Test the authentication, interview, dashboard, and review flows locally.
+5. Open a pull request with a clear summary and testing notes.
+
+## License
+
+No license file is currently included in the repository. A license should be added before the project is reused or redistributed.
