@@ -134,6 +134,7 @@ ElevateAI/
 | `/interview` | Take a practice interview |
 | `/review/<result_id>` | Review a completed attempt |
 | `/api/stats` | Return current dashboard statistics |
+| `/api/export-results` | Download interview history as CSV |
 
 ## Development Notes
 

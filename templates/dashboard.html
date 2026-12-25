@@ -134,7 +134,12 @@
         <div class="card">
             <div class="section-header">
                 <span class="section-title">📋 Interview History</span>
-                {% if results %}<span class="tag">{{ total_attempts }} session{{ 's' if total_attempts != 1 }}</span>{% endif %}
+                <div style="display:flex;align-items:center;gap:8px;">
+                    {% if results %}
+                    <a href="{{ url_for('export_results') }}" class="history-review-btn">↓ Export CSV</a>
+                    {% endif %}
+                    {% if results %}<span class="tag">{{ total_attempts }} session{{ 's' if total_attempts != 1 }}</span>{% endif %}
+                </div>
             </div>
             {% if results %}
             <div class="history-list">

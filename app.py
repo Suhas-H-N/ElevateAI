@@ -3,13 +3,14 @@ ElevateAI - AI-Powered Interview Preparation Platform
 Fully Complete Production Build — Flask + SQLite
 """
 
-from flask import Flask, render_template, request, redirect, session, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, session, url_for, flash, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, date, timedelta
 from functools import wraps
 from collections import defaultdict
-import os, re, json, random
+import os, re, json, random, csv
+from io import StringIO
 
 app = Flask(__name__)
 
@@ -804,6 +805,71 @@ def api_stats():
         "avg":    user.avg_score,
         "streak": user.streak,
     })
+
+
+def csv_safe(value):
+    """Prevent exported user text from being interpreted as a spreadsheet formula."""
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + text
+    return text
+
+
+@app.route("/api/export-results")
+@login_required
+def export_results():
+    user = get_current_user()
+    results = (
+        InterviewResult.query
+        .filter_by(user_id=user.id)
+        .order_by(InterviewResult.date.asc())
+        .all()
+    )
+
+    output = StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "Date", "Category", "Difficulty", "Question",
+        "Answer", "Feedback", "Rating", "Session Score",
+        "Session Total", "Percentage",
+    ])
+
+    for result in results:
+        questions = result.questions
+        answers = result.answers
+        feedback = result.feedback
+
+        if questions:
+            for index, question in enumerate(questions):
+                item = feedback[index] if index < len(feedback) else {}
+                writer.writerow([
+                    result.date.strftime("%Y-%m-%d %H:%M"),
+                    csv_safe(result.category),
+                    csv_safe(result.difficulty),
+                    csv_safe(question),
+                    csv_safe(answers[index] if index < len(answers) else ""),
+                    csv_safe(item.get("text", "")),
+                    csv_safe(item.get("rating", "")),
+                    result.score,
+                    result.total,
+                    result.percentage,
+                ])
+        else:
+            writer.writerow([
+                result.date.strftime("%Y-%m-%d %H:%M"),
+                csv_safe(result.category),
+                csv_safe(result.difficulty),
+                "", "", "", "",
+                result.score,
+                result.total,
+                result.percentage,
+            ])
+
+    response = Response(output.getvalue(), mimetype="text/csv")
+    response.headers["Content-Disposition"] = (
+        'attachment; filename="elevateai-interview-history.csv"'
+    )
+    return response
 
 
 @app.route("/api/delete-result/<int:result_id>", methods=["POST"])
